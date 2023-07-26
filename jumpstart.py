@@ -6,7 +6,7 @@ jumpstart.py
 A script for generating a NAOqi project from a tamplate folder.
 """
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 __copyright__ = "Copyright 2015-2016, SBRE"
 __author__ = 'ekroeger'
@@ -29,7 +29,7 @@ OUTPUT = "output"
 
 FILETYPES_TO_REPROCESS = [".xar", ".pml", ".manifest", ".py", ".js", ".json",
                           ".xml", ".html", ".top", ".dlg"]
-                          
+
 
 def rename_in_file(filepath, sourceword, destword):
     sourcere = re.compile(r"\b" + sourceword + r"\b")
@@ -63,12 +63,12 @@ def rename_in_folder(folder, sourceword, destword):
             extension = os.path.splitext(filename)[-1].lower()
             if extension in FILETYPES_TO_REPROCESS:
                 if rename_in_file(filepath, sourceword, destword):
-                    print "Renamed inside", filename
+                    print("Renamed inside {filename}")
         # 2) rename if needed
         if sourceword in filename:
             newfilename = filename.replace(sourceword, destword)
             os.rename(filepath, os.path.join(folder, newfilename))
-            print "Renamed", filename
+            print(f"Renamed {filename}")
 
 def generate(sourcename, destname, servicename=None):
     "Generate a folder based on a template, or add to an existing one."
@@ -77,11 +77,11 @@ def generate(sourcename, destname, servicename=None):
     sourcepath = os.path.join(TEMPLATES, sourcename)
     destpath = os.path.join(OUTPUT, destname)
     if not os.path.exists(sourcepath):
-        raise Exception, "Template not found: " + repr(sourcename)
+        raise Exception(f"Template not found: {sourcename}")
     project_exists = os.path.exists(destpath)
     if project_exists:
         shutil.move(destpath, destpath + "_TEMP")
-        print "Project already exists, only adding new files to it"
+        print("Project already exists, only adding new files to it")
     shutil.copytree(sourcepath, destpath)
     rename_in_folder(destpath, sourcename, destname)
 
@@ -97,11 +97,11 @@ def generate(sourcename, destname, servicename=None):
     if project_exists:
         distutils.dir_util.copy_tree(destpath + "_TEMP", destpath)
         shutil.rmtree(destpath + "_TEMP")
-        print "Done adding to", destname, "from", sourcename, 
+        print(f"Done adding to {destname} from {sourcename}")
     else:
-        print "Done generating", destname, "from", sourcename, 
-    
-    
+        print(f"Done generating {destname} from {sourcename}")
+
+
 def test_run():
     #generate("pythonapp", "mytestapp")
     generate("service-tabletpage", "servicetestapp", "ALSuperDuperService")
